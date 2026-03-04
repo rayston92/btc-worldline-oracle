@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTC世界线变动率 — 命运石之门神谕</title>
+<meta name="description" content="辉光管上的数字是1.048596。Alpha、Beta、Steins;Gate——三条世界线，同一个终点。法币在贬值，代码在执行，新一代人不再信任银行。El Psy Congroo.">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="BTC世界线変動率 — 未来ガジェット研究所 Report No.204">
+<meta property="og:description" content="辉光管上的数字是1.048596。Alpha、Beta、Steins;Gate——三条世界线，同一个终点。区别只是你在路上吐了几次血。El Psy Congroo.">
+<meta property="og:image" content="https://i.imgur.com/placeholder.png">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BTC世界线変動率 — Report No.204">
+<meta name="twitter:description" content="辉光管读数1.048596。三条世界线，同一个终点。区别只是路径。El Psy Congroo.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Serif+SC:wght@400;700&family=VT323&display=swap');
+
+  :root {
+    --nixie-orange: #ff6a00;
+    --nixie-glow: #ff8c2a;
+    --nixie-dim: #6b3a00;
+    --crt-green: #00ff41;
+    --bg-dark: #0a0806;
+    --text-amber: #e8a84c;
+    --text-dim: #5a4a2a;
+    --alpha-red: #ff4040;
+    --beta-blue: #2080ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text-amber);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.12) 2px, rgba(0,0,0,0.12) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10,8,6,0.03);
+    pointer-events: none;
+    z-index: 9998;
+    animation: flicker 0.15s infinite;
+  }
+
+  @keyframes flicker {
+    0% { opacity: 0.03; }
+    50% { opacity: 0.06; }
+    100% { opacity: 0.03; }
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .header-label {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .header-title {
+    font-family: 'VT323', monospace;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--nixie-glow);
+    text-shadow: 0 0 20px rgba(255,106,0,0.6), 0 0 40px rgba(255,106,0,0.3);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { text-shadow: 0 0 20px rgba(255,106,0,0.6), 0 0 40px rgba(255,106,0,0.3); }
+    50% { text-shadow: 0 0 30px rgba(255,106,0,0.8), 0 0 60px rgba(255,106,0,0.5); }
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    margin-top: 6px;
+  }
+
+  .divergence-meter {
+    background: linear-gradient(145deg, #1a1512, #0d0b09);
+    border: 1px solid #2a2218;
+    border-radius: 8px;
+    padding: 28px 24px;
+    margin-bottom: 36px;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 4px 20px rgba(0,0,0,0.8);
+  }
+
+  .meter-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .meter-label .status {
+    color: var(--nixie-orange);
+    animation: blink 1.5s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .nixie-display {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .nixie-tube {
+    width: 52px;
+    height: 78px;
+    background: radial-gradient(ellipse at center, #1a1008 0%, #0a0704 70%);
+    border: 1px solid #2a2015;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+  }
+
+  .nixie-tube::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(255,106,0,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .nixie-digit {
+    font-family: 'VT323', monospace;
+    font-size: 48px;
+    color: var(--nixie-orange);
+    text-shadow: 0 0 12px rgba(255,106,0,0.9), 0 0 24px rgba(255,106,0,0.5), 0 0 48px rgba(255,106,0,0.3);
+    animation: rollDigit 2s ease-out both;
+  }
+
+  @keyframes rollDigit {
+    0% { opacity: 0.2; transform: translateY(-8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .nixie-tube:nth-child(1) .nixie-digit { animation-delay: 0.1s; }
+  .nixie-tube:nth-child(2) .nixie-digit { animation-delay: 0.15s; }
+  .nixie-tube:nth-child(3) .nixie-digit { animation-delay: 0.25s; }
+  .nixie-tube:nth-child(4) .nixie-digit { animation-delay: 0.35s; }
+  .nixie-tube:nth-child(5) .nixie-digit { animation-delay: 0.45s; }
+  .nixie-tube:nth-child(6) .nixie-digit { animation-delay: 0.55s; }
+  .nixie-tube:nth-child(7) .nixie-digit { animation-delay: 0.65s; }
+  .nixie-tube:nth-child(8) .nixie-digit { animation-delay: 0.75s; }
+  .nixie-tube:nth-child(9) .nixie-digit { animation-delay: 0.85s; }
+
+  .nixie-tube.dot {
+    width: 20px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .nixie-tube.dot .nixie-digit {
+    color: var(--nixie-dim);
+    text-shadow: 0 0 6px rgba(255,106,0,0.4);
+  }
+
+  .meter-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  .worldline-section {
+    margin-bottom: 32px;
+    padding: 24px;
+    background: linear-gradient(145deg, rgba(15,12,10,0.9), rgba(8,6,5,0.9));
+    border-left: 2px solid var(--nixie-dim);
+    position: relative;
+    animation: fadeSlide 0.8s ease-out both;
+  }
+
+  .worldline-section::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 24px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .worldline-section.convergence { border-left-color: var(--nixie-orange); }
+  .worldline-section.convergence::before { background: var(--nixie-orange); box-shadow: 0 0 10px rgba(255,106,0,0.6); }
+
+  .worldline-section.alpha { border-left-color: var(--alpha-red); }
+  .worldline-section.alpha::before { background: var(--alpha-red); box-shadow: 0 0 10px rgba(255,64,64,0.6); }
+
+  .worldline-section.beta { border-left-color: var(--beta-blue); }
+  .worldline-section.beta::before { background: var(--beta-blue); box-shadow: 0 0 10px rgba(32,128,255,0.6); }
+
+  .worldline-section.sg { border-left-color: var(--crt-green); }
+  .worldline-section.sg::before { background: var(--crt-green); box-shadow: 0 0 10px rgba(0,255,65,0.6); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .field-tag {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    letter-spacing: 3px;
+    padding: 3px 10px;
+    border: 1px solid;
+    border-radius: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .field-tag.alpha { color: var(--alpha-red); border-color: var(--alpha-red); }
+  .field-tag.beta { color: var(--beta-blue); border-color: var(--beta-blue); }
+  .field-tag.sg { color: var(--crt-green); border-color: var(--crt-green); }
+  .field-tag.conv { color: var(--nixie-orange); border-color: var(--nixie-orange); }
+
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 17px;
+    color: var(--text-amber);
+  }
+
+  .divergence-value {
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: var(--nixie-orange);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-shadow: 0 0 8px rgba(255,106,0,0.4);
+  }
+
+  .sep {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #2a2015, transparent);
+    margin: 4px 0 16px 0;
+  }
+
+  .prophecy-text {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14.5px;
+    line-height: 2;
+    color: #c9a066;
+    letter-spacing: 0.5px;
+  }
+
+  .hl { color: var(--nixie-glow); text-shadow: 0 0 8px rgba(255,106,0,0.3); }
+  .hl-a { color: var(--alpha-red); }
+  .hl-b { color: var(--beta-blue); }
+  .hl-g { color: var(--crt-green); text-shadow: 0 0 8px rgba(0,255,65,0.3); }
+  .dim { color: var(--text-dim); font-size: 12.5px; }
+
+  .year-marker {
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--nixie-orange);
+    text-shadow: 0 0 10px rgba(255,106,0,0.5);
+    margin: 6px 0 10px 0;
+    letter-spacing: 4px;
+  }
+
+  .convergence-diagram {
+    margin: 30px 0;
+    padding: 20px;
+    background: rgba(10,8,6,0.8);
+    border: 1px solid #1a1510;
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .convergence-diagram .ax { color: #3a3020; }
+  .convergence-diagram .al { color: var(--alpha-red); }
+  .convergence-diagram .bl { color: var(--beta-blue); }
+  .convergence-diagram .gl { color: var(--crt-green); text-shadow: 0 0 6px rgba(0,255,65,0.3); }
+  .convergence-diagram .mk { color: var(--nixie-orange); }
+
+  .axiom-box {
+    background: rgba(255,106,0,0.04);
+    border: 1px solid rgba(255,106,0,0.15);
+    border-radius: 4px;
+    padding: 18px 22px;
+    margin: 16px 0;
+  }
+
+  .axiom-box .axiom-label {
+    font-family: 'VT323', monospace;
+    font-size: 13px;
+    color: var(--nixie-orange);
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+
+  .axiom-box .axiom-content {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    color: var(--text-amber);
+    line-height: 1.9;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid #1a1510;
+  }
+
+  .footer-text {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 2.2;
+    font-style: italic;
+  }
+
+  .el-psy-congroo {
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    letter-spacing: 6px;
+    color: var(--nixie-orange);
+    margin-top: 20px;
+    text-shadow: 0 0 15px rgba(255,106,0,0.5);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @media (max-width: 600px) {
+    .nixie-tube { width: 36px; height: 56px; }
+    .nixie-digit { font-size: 34px; }
+    .nixie-tube.dot { width: 14px; }
+    .container { padding: 20px 12px; }
+    .prophecy-text { font-size: 13.5px; }
+    .convergence-diagram { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-label">Future Gadget Laboratory — Report No. 204 rev.2</div>
+    <div class="header-title">⟨ BTC WORLDLINE DIVERGENCE ORACLE ⟩</div>
+    <div class="subtitle">修正稿 ・ 观测者偏差已校正 ・ EL PSY CONGROO</div>
+  </div>
+
+  <!-- Divergence Meter -->
+  <div class="divergence-meter">
+    <div class="meter-label">
+      <span>DIVERGENCE METER — CURRENT WORLDLINE</span>
+      <span class="status">● ACTIVE</span>
+    </div>
+    <div class="nixie-display">
+      <div class="nixie-tube"><span class="nixie-digit">1</span></div>
+      <div class="nixie-tube dot"><span class="nixie-digit">.</span></div>
+      <div class="nixie-tube"><span class="nixie-digit">0</span></div>
+      <div class="nixie-tube"><span class="nixie-digit">4</span></div>
+      <div class="nixie-tube"><span class="nixie-digit">8</span></div>
+      <div class="nixie-tube"><span class="nixie-digit">5</span></div>
+      <div class="nixie-tube"><span class="nixie-digit">9</span></div>
+      <div class="nixie-tube"><span class="nixie-digit">6</span></div>
+    </div>
+    <div class="meter-info">
+      <span>ATTRACTOR FIELD: BETA</span>
+      <span>2026.03.05</span>
+    </div>
+  </div>
+
+  <!-- ═══ Axioms ═══ -->
+  <div class="worldline-section convergence">
+    <div class="section-header">
+      <span class="field-tag conv">公理</span>
+      <span class="section-title">热力学前提 — 所有世界线共享的因果律</span>
+    </div>
+    <div class="divergence-value">ALL WORLDLINES — IMMUTABLE CAUSALITY</div>
+    <div class="sep"></div>
+    <div class="prophecy-text">
+      以下事件如同椎名真由理的死——<span class="hl">无论你发多少封D-Mail，都无法改写</span>。
+
+      <div class="axiom-box">
+        <div class="axiom-label">收束事件 ① — 法币的熵增</div>
+        <div class="axiom-content">
+          美元从1971年至今购买力缩水85%。世界毁灭了吗？没有。人类涨了工资、买了房子、过得挺好。<span class="hl">法币贬值不是末日，是重力</span>——你不需要感知它，它始终在作用。黄金从$35到$3,000，涨了85倍，这不是黄金疯了，是美元在做它一直在做的事。到2035年，美元将再贬值30–45%。这不是预测，这是热力学。
+        </div>
+      </div>
+
+      <div class="axiom-box">
+        <div class="axiom-label">收束事件 ② — 减半的供给宿命</div>
+        <div class="axiom-content">
+          2028年与2032年两次减半将区块奖励压至0.78 BTC和0.39 BTC。<span class="hl">供给曲线是写在代码里的因果律</span>。无论哪条世界线，矿工产出只会更少，永远不会更多。
+        </div>
+      </div>
+
+      <div class="axiom-box">
+        <div class="axiom-label">收束事件 ③ — 代际切换</div>
+        <div class="axiom-content">
+          2035年，全球50%的财富决策者是数字原住民。对他们而言，"为什么信任BTC"是个奇怪的问题——正确的问题是<span class="hl">"为什么还在信任银行"</span>。
+        </div>
+      </div>
+
+      <br>
+      三条公理推出同一个结论：<span class="hl">以法币计价，BTC在十年尺度上的方向只有一个</span>。这不需要战争、不需要崩溃、不需要任何末日叙事。只需要时间，和法币持续做它一直在做的事。
+      <br><br>
+      <span class="dim">「所有世界线共享同一个终点。分歧不在于去哪里——而在于怎么去。」</span>
+    </div>
+  </div>
+
+  <!-- ═══ Alpha ═══ -->
+  <div class="worldline-section alpha">
+    <div class="section-header">
+      <span class="field-tag alpha">α ALPHA</span>
+      <span class="section-title">集权收束线 — 被驯化的火焰</span>
+    </div>
+    <div class="divergence-value">DIVERGENCE 0.571024 — 0.734187</div>
+    <div class="sep"></div>
+    <div class="prophecy-text">
+      <div class="year-marker">2027–2028 — 监管铁幕</div>
+      各国央行完成CBDC部署。「瓦森纳协定2.0」将自托管钱包列为许可制金融工具，CEX成为唯一合法出入金通道。BTC没有被杀死——<span class="hl-a">但被关进了玻璃柜</span>。
+      <br><br>
+      <div class="year-marker">2029–2032 — 数字黄金化石化</div>
+      机构持仓占比突破75%，波动率降至年化12%。散户被驱逐，矿工卡特尔化。BTC实现了"数字黄金"的预言，也继承了黄金的宿命——<span class="hl-a">涨，但涨得像看油漆变干</span>。
+      <br><br>
+      <div class="year-marker">2035 — 终局</div>
+      法币贬值 + 机构定价权 → BTC缓慢攀升至<span class="hl">$200,000–$400,000</span>。没有暴涨暴跌，没有史诗叙事。辉光管的数字一年才跳动一次。
+      <br><br>
+      <span class="dim">「Alpha线的比特币活着，但不再让人心跳加速。它变成了你爷爷会买的东西。」</span>
+    </div>
+  </div>
+
+  <!-- ═══ Beta ═══ -->
+  <div class="worldline-section beta">
+    <div class="section-header">
+      <span class="field-tag beta">β BETA</span>
+      <span class="section-title">混沌跃迁线 — 在波动中锻造</span>
+    </div>
+    <div class="divergence-value">DIVERGENCE 1.048596 — 1.382911</div>
+    <div class="sep"></div>
+    <div class="prophecy-text">
+      <div class="year-marker">2026–2027 — 印钞机启动</div>
+      <span class="hl">我们当前所在的世界线</span>。地缘冲突持续，美联储在滞胀与衰退间选择了老朋友——印钞。Hayes的因果链启动：<span class="hl">军事冲突 → 财政扩张 → 货币贬值 → BTC暴涨</span>。不需要世界崩溃，只需要财政部发更多的债。世界运转如常——只是每一美元买到的东西更少了。2027年Q2，BTC首次触及<span class="hl">$180,000</span>。
+      <br><br>
+      <div class="year-marker">2028 — 减半共振</div>
+      第五次减半叠加ETF二次吸筹潮。供给冲击与需求爆发的共振。BTC触及<span class="hl">$250,000–$350,000</span>。Saylor发了激光眼。普通人也发了激光眼。你妈问你怎么买。
+      <br><br>
+      <div class="year-marker">2029–2030 — 周期的代价</div>
+      AI泡沫调整叠加流动性收缩。BTC在48小时内暴跌40%。推特上的末日论者宣布比特币已死（第467次）。<span class="hl-b">然后它花了14个月收复失地</span>——因为中本聪的时钟不关心你的情绪。
+      <br><br>
+      <div class="year-marker">2031–2035 — 重新定价</div>
+      全球债务/GDP持续走高——不是因为灾难，而是因为<span class="hl">这就是现代财政体系的运行方式</span>。各国央行从"监管BTC"转向"囤积BTC"。IMF讨论将其纳入SDR数字组件。BTC在<span class="hl">$500,000–$1,000,000</span>之间建立新的宏观区间。街上的人过着正常的生活，抱怨物价又涨了，不知道自己钱包里的BTC正在对冲他们感知不到的东西。
+      <br><br>
+      但到达这里的路上，你吐了三次血，割了两次肉，在最黑暗的夜晚发誓再也不碰crypto——然后第二天早上又打开了交易所。
+      <br><br>
+      <span class="dim">「Beta线的终点很美。但到达那里的路，会让你怀疑自己的一切判断。」</span>
+    </div>
+  </div>
+
+  <!-- ═══ Chart ═══ -->
+  <div class="convergence-diagram"><span class="mk">BTC (USD)</span>       <span class="ax">DESTINATION IS THE SAME. PATH IS NOT.</span>
+<span class="ax">     │</span>
+<span class="ax"> $1M │</span>                                                  <span class="bl">β ━━━━━━</span>
+<span class="ax">     │</span>                                            <span class="bl">β ╱</span>
+<span class="ax">     │</span>                                       <span class="bl">━━━╱</span>        <span class="gl">SG ━━━━</span>
+<span class="ax">500K │</span>                                  <span class="bl">╱</span>          <span class="gl">━━╱</span>
+<span class="ax">     │</span>                            <span class="bl">━━━━╱</span>       <span class="gl">╱</span>
+<span class="ax">350K │</span>                       <span class="bl">━━╱</span>         <span class="gl">━╱</span>
+<span class="ax">     │</span>                  <span class="bl">╱</span>  <span class="bl">╲╱</span>       <span class="gl">╱</span>
+<span class="ax">180K │</span>             <span class="mk">━</span><span class="bl">━╱</span>    <span class="bl">╱</span>     <span class="gl">━╱</span>
+<span class="ax">     │</span>           <span class="mk">╱</span>       <span class="bl">╱</span>    <span class="gl">╱</span>
+<span class="ax">     │</span>         <span class="mk">╱</span>              <span class="gl">╱</span>                  <span class="al">α ━━━━━━━━</span>
+<span class="ax">     │</span>       <span class="mk">╱</span>             <span class="gl">╱</span>              <span class="al">━━╱</span>
+<span class="ax"> 80K │</span><span class="mk">━━━━━╱</span>           <span class="gl">╱</span>         <span class="al">━━━╱</span>
+<span class="ax">     │</span>                <span class="gl">━━╱</span>     <span class="al">━━━╱</span>
+<span class="ax"> 40K │</span>
+<span class="ax">     └──────┬───────┬───────┬───────┬───────┬────</span>
+<span class="ax">         2026     2028    2030    2032    2035</span>
+<span class="ax">                                                   </span>
+<span class="bl">  ■ β BETA</span>  剧烈波动，先到终点，路上吐血三次
+<span class="gl">  ■ SG</span>     黄金式攀升，无聊但确定，你睡得着觉
+<span class="al">  ■ α ALPHA</span> 被驯化，低波动慢涨，你爷爷的投资组合</div>
+
+  <!-- ═══ Steins;Gate ═══ -->
+  <div class="worldline-section sg">
+    <div class="section-header">
+      <span class="field-tag sg">STEINS;GATE</span>
+      <span class="section-title">命运石之门 — 不是更低的价格，是更少的伤疤</span>
+    </div>
+    <div class="divergence-value">DIVERGENCE 1.048596</div>
+    <div class="sep"></div>
+    <div class="prophecy-text">
+      修正后的理解：<span class="hl-g">Steins;Gate线的终点和Beta线一样高</span>。
+      <br><br>
+      区别在于路径。在这条线上，BTC走的是<span class="hl-g">黄金1980–2024的剧本</span>——没有48小时腰斩，没有末日宣言，没有你妈在最高点问你怎么买。它沿着一条年化25–35%的曲线向上爬行。CNBC不再讨论它，正如他们不讨论黄金。
+      <br><br>
+      到2035年，<span class="hl-g">BTC在$500,000–$800,000</span>。和Beta线的终点相差不远。但区别是——Beta线上你经历了三次40%暴跌、两次"比特币已死"的叙事、一次真正意义上的信仰危机。Steins;Gate线上你只是每年打开账户看一眼，说"嗯，又涨了"，然后关掉。
+      <br><br>
+      冈部伦太郎选择Steins;Gate线，不是因为结局更好——<span class="hl-g">是因为到达那里的过程中，没有人需要死</span>。
+      <br><br>
+      翻译成市场语言：<span class="hl-g">终点是同一个数字。区别只是你在路上吐了几次血。</span>
+      <br><br>
+      <span class="dim">「真正的Steins;Gate不是某条世界线——是你在正确的时间，做出了正确的仓位选择。」</span>
+    </div>
+  </div>
+
+  <!-- ═══ Oracle ═══ -->
+  <div class="worldline-section convergence">
+    <div class="section-header">
+      <span class="field-tag conv">神谕</span>
+      <span class="section-title">给阅读这份报告的观测者</span>
+    </div>
+    <div class="divergence-value">THE OBSERVER CHANGES THE OBSERVED</div>
+    <div class="sep"></div>
+    <div class="prophecy-text">
+      你无法选择世界线。你不知道未来十年是Alpha、Beta还是Steins;Gate。
+      <br><br>
+      但辉光管上有三个数字是确定的——<span class="hl">法币在贬值，代码在执行，新一代人不再信任银行</span>。这三件事不需要战争，不需要崩溃，不需要任何戏剧性的事件。它们只是在发生，如同重力。
+      <br><br>
+      你唯一能选择的是：<span class="hl">当世界线发生跳转时，你的仓位在哪里</span>。
+      <br><br>
+      在Beta线的48小时暴跌中，你是被清算的人，还是在废墟中捡筹码的人？在Alpha线的漫长无聊中，你是否有耐心持有十年不动？在Steins;Gate线的平静攀升中，你是否能抵挡住加杠杆的诱惑？
+      <br><br>
+      每一条世界线都通向终点。<span class="hl">但不是每个人都能走到终点。</span>
+      <br><br>
+      <span class="dim">「辉光管不预测未来。它只是告诉你，你现在在哪里。」</span>
+      <br>
+      <span class="dim">「剩下的，是你的选择。」</span>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-text">
+      以上通信来自2036年的未来人。<br>
+      辉光管已经不再生产，但某个实验室角落里，<br>
+      那台发散计还在忠实地跳动着数字。<br>
+      <br>
+      你现在看到的读数——1.048596<br>
+      不是终点。是起点。
+    </div>
+    <div class="el-psy-congroo">EL PSY CONGROO</div>
+  </div>
+
+</div>
+
+</body>
+</html>
